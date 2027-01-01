@@ -19,6 +19,16 @@ PURPLE = (155, 100, 255)
 MUTED = (120, 135, 160)
 RED = (255, 75, 105)
 
+# SNAKE SKIN COLLECTION
+SKINS = {
+    "NEON GREEN": (0, 255, 155),
+    "GALAXY PURPLE": (170, 100, 255),
+    "ICE CYAN": (50, 200, 255),
+    "ROYAL GOLD": (255, 190, 50)
+}
+
+selected_skin = "NEON GREEN"
+
 # FONTS
 title_font = pygame.font.SysFont("Arial", 32, bold=True)
 font = pygame.font.SysFont("Arial", 23, bold=True)
@@ -130,9 +140,35 @@ def handle_touch(pos):
 
     x, y = pos
 
-    if game_state == "home":
-        if 110 < x < 290 and 360 < y < 430:
-            start_game()
+    
+if game_state == "home":
+
+    if 110 < x < 290 and 360 < y < 430:
+        start_game()
+
+    elif 110 < x < 290 and 455 < y < 515:
+        game_state = "skins"
+
+elif game_state == "skins":
+
+    skin_names = list(SKINS.keys())
+
+    positions = [
+        (45, 330),
+        (210, 330),
+        (45, 425),
+        (210, 425)
+    ]
+
+    for name, pos in zip(skin_names, positions):
+
+        if (pos[0] < x < pos[0] + 145
+                and pos[1] < y < pos[1] + 65):
+            selected_skin = name
+
+    if 110 < x < 290 and 550 < y < 615:
+        game_state = "home"
+
 
     elif game_state == "over":
         if 110 < x < 290 and 430 < y < 495:
@@ -211,12 +247,18 @@ def draw_game():
     pygame.draw.circle(screen, GREEN,
                        (food[0] + 10, food[1] + 10),
                        radius)
-
+    
     # SNAKE
-    for i, part in enumerate(snake):
-        color = GREEN if i == 0 else (
-            0, max(90, 220 - i * 3), 130
-        )
+base_color = SKINS[selected_skin]
+
+for i, part in enumerate(snake):
+
+    factor = max(0.45, 1 - i * 0.015)
+
+    color = tuple(
+        int(channel * factor)
+        for channel in base_color
+    )
 
         pygame.draw.rect(
             screen, color,
@@ -251,6 +293,8 @@ def draw_home():
 
     draw_button(pygame.Rect(110, 360, 180, 70),
                 "PLAY NOW", button_color)
+    draw_button(pygame.Rect(110, 455, 180, 60),
+            "SNAKE SKINS", PURPLE)
 
     text_center("SMOOTH • CLASSIC • NEON",
                 small, MUTED, 480)
@@ -261,6 +305,42 @@ def draw_home():
     text_center("ARZOO KUMAR",
                 font, GREEN, 680)
 
+
+def draw_skins():
+    draw_background()
+
+    text_center("SKIN COLLECTION",
+                title_font, GREEN, 190)
+
+    text_center("CHOOSE YOUR SNAKE",
+                small, MUTED, 245)
+
+    skin_names = list(SKINS.keys())
+
+    positions = [
+        (45, 330),
+        (210, 330),
+        (45, 425),
+        (210, 425)
+    ]
+
+    for name, pos in zip(skin_names, positions):
+
+        color = SKINS[name]
+        label = name
+
+        if selected_skin == name:
+            label = name + " *"
+
+        rect = pygame.Rect(pos[0], pos[1], 145, 65)
+
+        draw_button(rect, label, color)
+
+    draw_button(
+        pygame.Rect(110, 550, 180, 65),
+        "BACK",
+        PURPLE
+    )
 
 def draw_pause():
     draw_background()
@@ -351,21 +431,25 @@ while running:
                 food = random_food()
             else:
                 snake.pop()
+                
+    
+# DRAW
+if game_state == "home":
+    draw_home()
 
+elif game_state == "skins":
+    draw_skins()
 
-    # DRAW
-    if game_state == "home":
-        draw_home()
+elif game_state == "playing":
+    draw_background()
+    draw_game()
 
-    elif game_state == "playing":
-        draw_background()
-        draw_game()
+elif game_state == "paused":
+    draw_pause()
 
-    elif game_state == "paused":
-        draw_pause()
+elif game_state == "over":
+    draw_game_over()
 
-    elif game_state == "over":
-        draw_game_over()
 
     pygame.display.flip()
 
